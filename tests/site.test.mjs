@@ -135,23 +135,26 @@ test('content below the fold waits to be revealed while content in view never hi
 
 test('reduced motion shows all content at once and skips pointer effects', () => {
   const below = node({ getBoundingClientRect: () => ({ top: 1200 }) });
-  const card = node();
+  const card = node({ parentElement: node() });
   const page = setup({ motion: false, targets: [below], cards: [card] });
   assert.equal(below.names.size, 0);
   assert.equal(page.observers.length, 0);
-  assert.equal(card.listeners.pointermove, undefined);
+  assert.equal(card.parentElement.listeners.pointermove, undefined);
 });
 
-test('cards follow the pointer for the hover highlight only with a fine pointer', () => {
-  const card = node({ getBoundingClientRect: () => ({ top: 100, left: 40 }) });
-  setup({ cards: [card] });
-  card.dispatch('pointermove', { clientX: 140.4, clientY: 160 });
+test('the pointer lights the borders of all cards only with a fine pointer', () => {
+  const parentElement = node();
+  const card = node({ parentElement, getBoundingClientRect: () => ({ top: 100, left: 40 }) });
+  const neighbour = node({ parentElement, getBoundingClientRect: () => ({ top: 100, left: 340 }) });
+  setup({ cards: [card, neighbour] });
+  parentElement.dispatch('pointermove', { clientX: 140.4, clientY: 160 });
   assert.equal(card.style.values['--spot-x'], '100px');
   assert.equal(card.style.values['--spot-y'], '60px');
+  assert.equal(neighbour.style.values['--spot-x'], '-200px');
 
-  const touch = node();
+  const touch = node({ parentElement: node() });
   setup({ finePointer: false, cards: [touch] });
-  assert.equal(touch.listeners.pointermove, undefined);
+  assert.equal(touch.parentElement.listeners.pointermove, undefined);
 });
 
 test('the inquiry form shows progress and blocks a second submission until the page is shown again', () => {

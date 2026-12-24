@@ -60,13 +60,15 @@ if (motion.matches && 'IntersectionObserver' in window) {
 }
 
 if (motion.matches && window.matchMedia('(hover: hover) and (pointer: fine)').matches) {
-  for (const card of document.querySelectorAll('.card')) {
-    card.addEventListener('pointermove', event => {
-      const box = card.getBoundingClientRect();
-      card.style.setProperty('--spot-x', `${Math.round(event.clientX - box.left)}px`);
-      card.style.setProperty('--spot-y', `${Math.round(event.clientY - box.top)}px`);
+  const cards = [...document.querySelectorAll('.card')];
+  // Every card tracks the pointer, so the light on a border carries over to its neighbours.
+  cards[0]?.parentElement.addEventListener('pointermove', event => {
+    const boxes = cards.map(card => card.getBoundingClientRect());
+    cards.forEach((card, index) => {
+      card.style.setProperty('--spot-x', `${Math.round(event.clientX - boxes[index].left)}px`);
+      card.style.setProperty('--spot-y', `${Math.round(event.clientY - boxes[index].top)}px`);
     });
-  }
+  });
 }
 
 // iOS Safari only applies :active styles while a touch listener is registered.

@@ -20,6 +20,7 @@ function assetUrl(file) {
 const stylesheet = assetUrl('site.css');
 const themeScript = assetUrl('theme.js');
 const siteScript = assetUrl('site.js');
+const sceneScript = assetUrl('scene.js');
 
 const assessmentPath = '/request-assessment';
 const assessmentLabel = 'Request an assessment';
@@ -38,18 +39,18 @@ function icon(paths, name = '') {
 }
 
 const serviceIcons = {
-  'penetration-testing': '<circle cx="12" cy="12" r="7.5"/><circle cx="12" cy="12" r="2.5"/><path d="M12 2v4M12 18v4M2 12h4M18 12h4"/>',
-  'vulnerability-assessment': '<path d="M4 8V6a2 2 0 0 1 2-2h2M16 4h2a2 2 0 0 1 2 2v2M20 16v2a2 2 0 0 1-2 2h-2M8 20H6a2 2 0 0 1-2-2v-2M7.5 12h9"/>',
-  'cloud-security': '<path d="M7 18.5a4.5 4.5 0 0 1-.6-8.96A6 6 0 0 1 18 10.5a4 4 0 0 1-.5 8Z"/><path d="m9.5 14 2 2 3.5-3.5"/>',
-  devsecops: '<circle cx="6" cy="6" r="2.5"/><circle cx="18" cy="18" r="2.5"/><path d="M8.5 6H14a4 4 0 0 1 4 4v5.5M6 8.5V14a4 4 0 0 0 4 4h5.5"/>',
-  'managed-security-monitoring': '<path d="M3 12h4l2.5-6.5 5 13 2.5-6.5H21"/>',
-  'compliance-consulting': '<path d="M12 3 5 6v5.5c0 4.2 2.9 7.9 7 9.5 4.1-1.6 7-5.3 7-9.5V6Z"/><path d="m9 12 2.2 2.2L15.5 10"/>',
+  'penetration-testing': '<circle pathLength="1" cx="12" cy="12" r="7.5"/><circle pathLength="1" cx="12" cy="12" r="2.5"/><path pathLength="1" d="M12 2v4M12 18v4M2 12h4M18 12h4"/>',
+  'vulnerability-assessment': '<path pathLength="1" d="M4 8V6a2 2 0 0 1 2-2h2M16 4h2a2 2 0 0 1 2 2v2M20 16v2a2 2 0 0 1-2 2h-2M8 20H6a2 2 0 0 1-2-2v-2M7.5 12h9"/>',
+  'cloud-security': '<path pathLength="1" d="M7 18.5a4.5 4.5 0 0 1-.6-8.96A6 6 0 0 1 18 10.5a4 4 0 0 1-.5 8Z"/><path pathLength="1" d="m9.5 14 2 2 3.5-3.5"/>',
+  devsecops: '<circle pathLength="1" cx="6" cy="6" r="2.5"/><circle pathLength="1" cx="18" cy="18" r="2.5"/><path pathLength="1" d="M8.5 6H14a4 4 0 0 1 4 4v5.5M6 8.5V14a4 4 0 0 0 4 4h5.5"/>',
+  'managed-security-monitoring': '<path pathLength="1" d="M3 12h4l2.5-6.5 5 13 2.5-6.5H21"/>',
+  'compliance-consulting': '<path pathLength="1" d="M12 3 5 6v5.5c0 4.2 2.9 7.9 7 9.5 4.1-1.6 7-5.3 7-9.5V6Z"/><path pathLength="1" d="m9 12 2.2 2.2L15.5 10"/>',
 };
 
 const themeIcons = icon('<circle cx="12" cy="12" r="4"/><path d="M12 2.5v2M12 19.5v2M4.6 4.6 6 6M18 18l1.4 1.4M2.5 12h2M19.5 12h2M4.6 19.4 6 18M18 6l1.4-1.4"/>', 'icon-sun') +
   icon('<path d="M20 14.5A8 8 0 1 1 9.5 4a6.5 6.5 0 0 0 10.5 10.5Z"/>', 'icon-moon');
 
-function layout({ title, description, path, main, index = true, canonical = true, cta = assessmentPath }) {
+function layout({ title, description, path, main, index = true, canonical = true, cta = assessmentPath, scene = false }) {
   const titleHtml = escapeHtml(title);
   const descriptionHtml = escapeHtml(description);
   const url = publicOrigin + path;
@@ -79,7 +80,7 @@ ${canonical ? `<link rel="canonical" href="${url}">\n` : ''}<link rel="icon" hre
 <script src="${themeScript}"></script>
 <link rel="stylesheet" href="${stylesheet}">
 <script src="${siteScript}" defer></script>
-</head>
+${scene ? `<script src="${sceneScript}" defer></script>\n` : ''}</head>
 <body>
 <a class="skip" href="#main">Skip to content</a>
 <header class="site-header"><div class="shell bar">
@@ -131,6 +132,32 @@ function callout(title, copy, href = assessmentPath) {
   </div></section>`;
 }
 
+// Examples of what an assessment finds; the scene pins them to buildings, so readers without it skip them.
+const findings = [
+  ['admin.example', 'Exposed admin panel'],
+  ['storage.example', 'Public storage'],
+  ['ci.example', 'Leaked build token'],
+];
+
+function stage() {
+  return `<div class="backdrop"><div class="stage"><canvas aria-hidden="true"></canvas>
+      <div aria-hidden="true">${findings.map(([host, issue]) => `<p class="tag"><span>${host}</span><b>${issue}</b><i>Fixed</i></p>`).join('')}</div>
+      <button class="motion-toggle" type="button" aria-label="Pause animation" hidden></button></div></div>`;
+}
+
+// Two rows drift past each other. Client logos can join as a row once clients agree to be named.
+const strips = [
+  ['Environments and frameworks', ['Web applications', 'APIs', 'AWS', 'Azure', 'Google Cloud', 'Kubernetes', 'CI/CD pipelines', 'ISO 27001 readiness', 'SOC 2 readiness', 'NIST CSF', 'CIS Controls']],
+  ['What you receive', ['Written authorization', 'Validated findings', 'Redacted evidence', 'Executive summary', 'Prioritized remediation plan', 'Hardening plan', 'Retesting by agreement']],
+];
+
+function ticker() {
+  return `<section class="ticker" aria-label="Coverage and deliverables">${strips.map(([label, items]) => {
+    const entries = items.map(item => `<li>${item}</li>`).join('');
+    return `<div class="ticker-row"><ul aria-label="${label}">${entries}</ul><ul aria-hidden="true">${entries}</ul></div>`;
+  }).join('')}</section>`;
+}
+
 const processSteps = [
   ['Scope the engagement', 'Agree on objectives, systems in scope, authorizations, test windows and contacts.'],
   ['Assess and validate', 'Review the agreed systems and tie verified findings to their operational and business impact.'],
@@ -162,24 +189,24 @@ const pages = new Map([
   ['/', {
     title: 'Security engineering and advisory',
     description: 'Security assessments, cloud and Kubernetes security, DevSecOps and security advisory for engineering teams.',
-    main: `<section class="hero"><div class="shell hero-grid">
-      <div class="hero-copy">
+    scene: true,
+    main: `<div class="journey night">${stage()}
+    <section class="hero"><div class="shell"><div class="hero-copy">
         <p class="eyebrow eyebrow-pill"><span class="pulse" aria-hidden="true"></span>Security assessments &amp; engineering</p>
-        <h1>Find your exposure. <span class="gradient-text">Know what to fix.</span></h1>
+        <h1><span class="line">Find your exposure.</span> <span class="line gradient-text">Know what to fix.</span></h1>
         <p class="lede">RAKSENT assesses applications, cloud infrastructure and delivery pipelines. Get validated findings and a prioritized remediation plan your engineering team can act on.</p>
         <div class="actions">${button(assessmentLabel, assessmentPath, 'button-arrow')}${button('Explore services', '/services', 'secondary')}</div>
         <ul class="assurances">${assurances.map(item => `<li>${item}</li>`).join('')}</ul>
-      </div>
-      <div class="hero-visual"><img src="/assets/perimeter.jpg" alt="" fetchpriority="high" decoding="async" width="1200" height="800"><span class="scan" aria-hidden="true"></span></div>
-    </div></section>
+    </div></div></section>
+    <section class="process" aria-labelledby="process-title"><div class="shell section">
+      <div class="section-heading"><div><p class="eyebrow">Process</p><h2 id="process-title">From scope to remediation</h2></div><a class="text-link" href="/methodology">How we work</a></div>
+      ${steps()}
+    </div></section></div>
+    ${ticker()}
     <section class="shell section" aria-labelledby="services-title">
       <div class="section-heading"><div><p class="eyebrow">Services</p><h2 id="services-title">Security services</h2></div><p>Choose the engagement that fits the systems you need to assess, harden or operate.</p></div>
       ${serviceCards()}
     </section>
-    <section class="process" aria-labelledby="process-title"><div class="shell section">
-      <div class="section-heading"><div><p class="eyebrow">Process</p><h2 id="process-title">From scope to remediation</h2></div><a class="text-link" href="/methodology">How we work</a></div>
-      ${steps()}
-    </div></section>
     ${callout('What do you need to assess?', 'Share your objectives and any constraints or deadlines that matter to your team.')}`,
   }],
   ['/methodology', {
