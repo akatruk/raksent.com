@@ -32,7 +32,7 @@ function node(properties = {}) {
   };
 }
 
-function setup({ motion = true, finePointer = true, targets = [], cards = [], page = true } = {}) {
+function setup({ motion = true, finePointer = true, targets = [], cards = [], lists = {}, extra = {}, startViewTransition, page = true } = {}) {
   const header = node();
   const summary = node({ focus() { this.focused = true; } });
   const panelLink = node();
@@ -40,8 +40,9 @@ function setup({ motion = true, finePointer = true, targets = [], cards = [], pa
   const menu = node({ open: false, querySelector: () => summary });
   menu.contains = target => [menu, summary, panelLink].includes(target);
   const submit = node({ disabled: false, textContent: 'Send inquiry' });
-  const form = node({ querySelector: () => submit });
-  const elements = page ? { '.site-header': header, '.menu': menu, 'form[method="post"]': form } : {};
+  const fields = [node({ validity: { valid: true } }), node({ validity: { valid: false } })];
+  const form = node({ querySelector: () => submit, querySelectorAll: () => fields, parentElement: node() });
+  const elements = page ? { '.site-header': header, '.menu': menu, 'form[method="post"]': form, ...extra } : {};
 
   const queries = {};
   const observers = [];
@@ -66,15 +67,18 @@ function setup({ motion = true, finePointer = true, targets = [], cards = [], pa
     },
     requestAnimationFrame: callback => callback(),
     addEventListener: windowEvents.addEventListener,
+    location: { search: '' },
+    history: { urls: [], pushState(state, title, url) { this.urls.push(url); } },
   };
   const document = {
     querySelector: selector => elements[selector] ?? null,
-    querySelectorAll: selector => selector === '.card' ? cards : targets,
+    querySelectorAll: selector => selector === '.card' ? cards : selector.startsWith('.section-heading') ? targets : lists[selector] ?? [],
     addEventListener: documentEvents.addEventListener,
+    startViewTransition,
   };
-  runInNewContext(source, { window, document, IntersectionObserver });
+  runInNewContext(source, { window, document, IntersectionObserver, URLSearchParams });
   return {
-    header, menu, summary, panelLink, form, submit, observers, window,
+    header, menu, summary, panelLink, form, fields, submit, observers, window,
     query: text => queries[text],
     fireDocument: (type, event) => documentEvents.dispatch(type, event),
     fireWindow: (type, event) => windowEvents.dispatch(type, event),
@@ -167,6 +171,68 @@ test('the inquiry form shows progress and blocks a second submission until the p
   assert.equal(submit.disabled, false);
   assert.equal(submit.attributes['aria-busy'], undefined);
   assert.equal(submit.textContent, 'Send inquiry');
+});
+
+function catalog(options = {}) {
+  const filter = (group, current) => node({
+    dataset: { group }, attributes: { href: group ? `/services?group=${group}` : '/services', ...current && { 'aria-current': 'page' } },
+    getAttribute(name) { return this.attributes[name] ?? null; },
+  });
+  const filters = [filter('', !options.group), filter('assess', options.group === 'assess'), filter('harden')];
+  const services = ['assess', 'harden'].map(group => node({ dataset: { group }, hidden: false }));
+  const toggle = node({ hidden: true });
+  const figure = node({ dataset: { group: '' }, querySelector: () => toggle });
+  const page = setup({ ...options, lists: { '.filters a': filters, '.catalog .card': services }, extra: { '.figure': figure } });
+  return { ...page, filters, services, figure, toggle };
+}
+
+test('the catalog filters in place, keeps the address in step and follows the back button', () => {
+  for (const motion of [true, false]) {
+    let transitions = 0;
+    const startViewTransition = update => { transitions += 1; update(); return { finished: Promise.resolve() }; };
+    const { filters, services, figure, window, fireWindow } = catalog({ motion, startViewTransition });
+    let prevented = 0;
+    const click = keys => ({ preventDefault: () => { prevented += 1; }, ...keys });
+    filters[2].dispatch('click', click({ metaKey: true }));
+    assert.equal(prevented, 0);
+    filters[2].dispatch('click', click());
+    assert.equal(prevented, 1);
+    assert.deepEqual(window.history.urls, ['/services?group=harden']);
+    assert.deepEqual(services.map(service => service.hidden), [true, false]);
+    assert.deepEqual(filters.map(filter => filter.getAttribute('aria-current')), [null, null, 'page']);
+    assert.equal(figure.dataset.group, 'harden');
+    assert.equal(transitions, motion ? 1 : 0);
+    fireWindow('popstate');
+    assert.deepEqual(services.map(service => service.hidden), [false, false]);
+    assert.equal(filters[0].getAttribute('aria-current'), 'page');
+  }
+});
+
+test('a catalog opened on one group leaves its filters to the server', () => {
+  const { filters } = catalog({ group: 'assess' });
+  assert.equal(filters[0].listeners.click, undefined);
+});
+
+test('a figure can be paused and rests while it is out of view', () => {
+  const { figure, toggle, observers } = catalog();
+  assert.equal(toggle.hidden, false);
+  toggle.dispatch('click');
+  assert.ok(figure.classList.contains('is-paused'));
+  assert.equal(toggle.attributes['aria-label'], 'Play animation');
+  const watcher = observers.find(observer => observer.observed.has(figure));
+  watcher.callback([{ isIntersecting: false }]);
+  assert.ok(figure.classList.contains('is-away'));
+  watcher.callback([{ isIntersecting: true }]);
+  assert.ok(!figure.classList.contains('is-away'));
+  assert.equal(catalog({ motion: false }).toggle.hidden, true);
+});
+
+test('the inquiry form shows how much of it is filled in', () => {
+  const { form, fields } = setup();
+  assert.equal(form.parentElement.style.values['--filled'], '0.5');
+  fields[1].validity.valid = true;
+  form.dispatch('input');
+  assert.equal(form.parentElement.style.values['--filled'], '1');
 });
 
 test('pages without a header, menu or form still initialize', () => {

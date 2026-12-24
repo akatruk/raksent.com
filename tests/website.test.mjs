@@ -100,6 +100,31 @@ test('the moving strip repeats its rows for the loop but reads them out once', a
   }
 });
 
+test('every page about the work opens with its own decorative figure', async () => {
+  const server = website();
+  const drawn = new Set();
+  const paths = ['/services', '/methodology', '/about', '/contact', '/missing', ...services.map(({ slug }) => `/services/${slug}`)];
+  for (const path of paths) {
+    const { body } = await request(server, path);
+    const figures = body.match(/<div class="figure [\s\S]*?<\/div>/g);
+    assert.equal(figures?.length, 1, path);
+    assert.match(figures[0], /<svg viewBox="0 0 600 480" aria-hidden="true" focusable="false">/);
+    assert.match(figures[0], /aria-label="Pause animation" hidden>/);
+    assert.doesNotMatch(figures[0], /NaN|undefined/);
+    drawn.add(figures[0]);
+  }
+  assert.equal(drawn.size, paths.length);
+  assert.match((await request(server, '/services?group=harden')).body, /<div class="figure figure-catalog" data-group="harden">/);
+});
+
+test('the sample report is marked as a sample and hidden from assistive technology', async () => {
+  const { body } = await request(website(), '/methodology');
+  const report = body.match(/<div class="report" aria-hidden="true">[\s\S]*?<\/section>/)?.[0];
+  assert.match(report, /Assessment report<span>Sample<\/span>/);
+  assert.equal(report.match(/<div class="report-part">/g).length, 4);
+  assert.equal(body.match(/<ol class="notes">[\s\S]*?<\/ol>/)[0].match(/<li>/g).length, 4);
+});
+
 test('the main navigation is reachable on every screen size without scripts', async () => {
   const server = website({ leadDirectory: 'unused-by-get' });
   for (const path of pagePaths) {
@@ -139,7 +164,7 @@ test('the contact email is offered in the footer, on the contact page and beside
 
 test('service cards expose one link each with a decorative icon and action label', async () => {
   const { body } = await request(website(), '/');
-  const cards = body.match(/<article class="card">[\s\S]*?<\/article>/g);
+  const cards = body.match(/<article class="card" data-group="[a-z]+">[\s\S]*?<\/article>/g);
   assert.equal(cards.length, services.length);
   for (const card of cards) {
     assert.equal(card.match(/<a /g).length, 1);
@@ -201,7 +226,7 @@ test('catalog filtering and service detail links carry the selected service into
   for (const group of serviceGroups) {
     const result = await request(server, `/services?group=${group.slug}`);
     assert.equal(result.status, 200);
-    assert.match(result.body, new RegExp(`group=${group.slug}" aria-current="page"`));
+    assert.match(result.body, new RegExp(`group=${group.slug}" data-group="${group.slug}" aria-current="page"`));
     for (const service of services) {
       assert.equal(result.body.includes(`href="/services/${service.slug}"`), service.group === group.slug);
     }
@@ -213,7 +238,7 @@ test('catalog filtering and service detail links carry the selected service into
     const form = await request(server, formPath);
     assert.ok(form.body.includes(`value="${service.slug}" selected`));
   }
-  assert.match((await request(server, '/services?group=unknown')).body, /href="\/services" aria-current="page">All services/);
+  assert.match((await request(server, '/services?group=unknown')).body, /href="\/services" data-group="" aria-current="page">All services/);
   assert.match((await request(server, '/request-assessment?service=other')).body, /value="other" selected/);
 });
 
@@ -248,7 +273,7 @@ test('visitors can follow the server-rendered journey and receive a confirmation
   assert.equal(catalogPath, '/services');
 
   const catalog = await request(server, catalogPath);
-  const filterPath = catalog.body.match(/href="([^"]+)">Harden systems<\/a>/)?.[1];
+  const filterPath = catalog.body.match(/href="([^"]+)" data-group="harden">Harden systems<\/a>/)?.[1];
   assert.equal(filterPath, '/services?group=harden');
   const filtered = await request(server, filterPath);
   const servicePath = filtered.body.match(/href="([^"]+)">Cloud Security<\/a>/)?.[1];
