@@ -66,7 +66,7 @@ test('pages load versioned self-hosted assets and keep scripts and styles out of
     assert.doesNotMatch(body, /\sstyle=|<style|<script(?![^>]*\ssrc=)|\son[a-z]+=|javascript:|undefined/i);
     assert.match(body, /<script src="\/assets\/theme\.js\?v=[0-9a-f]{12}"><\/script>\n<link rel="stylesheet" href="\/assets\/site\.css\?v=[0-9a-f]{12}">\n<script src="\/assets\/site\.js\?v=[0-9a-f]{12}" defer><\/script>/);
   }
-  for (const file of ['site.css', 'theme.js', 'site.js']) {
+  for (const file of ['site.css', 'theme.js', 'site.js', 'scene.js']) {
     const content = await readFile(new URL(`../applications/website/public/${file}`, import.meta.url));
     const path = `/assets/${file}?v=${createHash('sha256').update(content).digest('hex').slice(0, 12)}`;
     assert.ok(pages[0].body.includes(`"${path}"`), file);
@@ -74,6 +74,29 @@ test('pages load versioned self-hosted assets and keep scripts and styles out of
     assert.equal(asset.status, 200);
     assert.equal(asset.headers['Cache-Control'], 'public, max-age=3600');
     assert.equal(asset.body, content.toString());
+  }
+});
+
+test('only the home page loads the scene, and its story reads without it', async () => {
+  const server = website();
+  const home = (await request(server, '/')).body;
+  assert.match(home, /<script src="\/assets\/scene\.js\?v=[0-9a-f]{12}" defer><\/script>/);
+  assert.match(home, /<canvas aria-hidden="true"><\/canvas>/);
+  assert.match(home, /<button class="motion-toggle" type="button" aria-label="Pause animation" hidden>/);
+  for (const text of ['Scope the engagement', 'Assess and validate', 'Plan remediation']) assert.ok(home.includes(`<h3>${text}</h3>`), text);
+  for (const path of pagePaths.filter(item => item !== '/')) {
+    assert.doesNotMatch((await request(server, path)).body, /scene\.js|<canvas/, path);
+  }
+  assert.equal((await request(server, '/assets/scene.jpg')).headers['Content-Type'], 'image/jpeg');
+});
+
+test('the moving strip repeats its rows for the loop but reads them out once', async () => {
+  const { body } = await request(website(), '/');
+  const rows = body.match(/<div class="ticker-row">[\s\S]*?<\/div>/g);
+  assert.equal(rows.length, 2);
+  for (const row of rows) {
+    const [, shown, copy] = row.match(/<ul aria-label="[^"]+">(.*?)<\/ul><ul aria-hidden="true">(.*?)<\/ul>/);
+    assert.equal(copy, shown);
   }
 });
 

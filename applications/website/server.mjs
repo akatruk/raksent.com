@@ -21,6 +21,8 @@ const assetSpecs = [
   ['/assets/site.css', 'site.css', 'text/css; charset=utf-8'],
   ['/assets/theme.js', 'theme.js', 'text/javascript; charset=utf-8'],
   ['/assets/site.js', 'site.js', 'text/javascript; charset=utf-8'],
+  ['/assets/scene.js', 'scene.js', 'text/javascript; charset=utf-8'],
+  ['/assets/scene.jpg', 'scene.jpg', 'image/jpeg'],
   ['/assets/mark.svg', 'mark.svg', 'image/svg+xml'],
   ['/assets/perimeter.jpg', 'perimeter.jpg', 'image/jpeg'],
 ];
