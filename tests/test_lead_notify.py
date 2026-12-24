@@ -3,13 +3,14 @@ import unittest
 from importlib.machinery import SourceFileLoader
 from importlib.util import module_from_spec, spec_from_loader
 from pathlib import Path
+from unittest import mock
 
 NOTIFIER_PATH = Path(__file__).resolve().parents[1] / "infrastructure" / "ansible" / "files" / "raksent-lead-notify"
 loader = SourceFileLoader("raksent_lead_notify", str(NOTIFIER_PATH))
 notifier = module_from_spec(spec_from_loader("raksent_lead_notify", loader))
 loader.exec_module(notifier)
 
-CONFIG = {"host": "smtp.example.com", "port": 587, "user": "sender", "from": "site@example.com", "to": "owner@example.com"}
+CONFIG = {"host": "smtp.example.com", "port": 587, "from": "site@example.com", "to": "owner@example.com"}
 REFERENCE = "bf8d2d17-3eb3-4ecc-ab92-680bad1c40f7"
 
 
@@ -40,6 +41,16 @@ class ComposeTest(unittest.TestCase):
         self.assertIsNone(message["Bcc"])
         self.assertIn("Name: Mallory Bcc: victim@example.com", message.get_content())
         self.assertNotIn("Mallory", message["Subject"])
+
+
+class ConnectTest(unittest.TestCase):
+    def test_uses_verified_tls_without_a_login(self):
+        with mock.patch.object(notifier.smtplib, "SMTP") as smtp:
+            client = notifier.connect(CONFIG)
+        smtp.assert_called_once_with("smtp.example.com", 587, timeout=30)
+        context = client.starttls.call_args.kwargs["context"]
+        self.assertTrue(context.check_hostname)
+        client.login.assert_not_called()
 
 
 class PendingTest(unittest.TestCase):

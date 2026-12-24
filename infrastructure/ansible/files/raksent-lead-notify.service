@@ -4,14 +4,12 @@ Description=Email new RAKSENT website inquiries
 Wants=network-online.target
 After=network-online.target
 ConditionPathExists=/etc/raksent/lead-notify.json
-ConditionPathExists=/etc/raksent/smtp-password
 
 [Service]
 Type=oneshot
 User=raksent
 Group=raksent
 ExecStart=/usr/local/sbin/raksent-lead-notify
-LoadCredential=smtp-password:/etc/raksent/smtp-password
 StateDirectory=raksent-notify
 StateDirectoryMode=0700
 UMask=0077
