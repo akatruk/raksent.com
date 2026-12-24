@@ -988,17 +988,7 @@ textarea { resize: vertical; }
   transform: rotate(-45deg);
 }
 
-.receipt-reference {
-  margin-block: var(--s5);
-  padding: var(--s3);
-  border: 1px solid var(--edge);
-  border-radius: var(--round);
-  background: var(--canvas);
-}
-
-.receipt-reference dt { color: var(--muted); font-size: var(--small); }
-.receipt-reference dd { margin: var(--s1) 0 0; overflow-wrap: anywhere; }
-.receipt-reference code { color: var(--accent); font-family: var(--mono); }
+.receipt-panel .button { margin-block-start: var(--s5); }
 
 .site-footer { border-block-start: 1px solid var(--edge); background: var(--band); }
 

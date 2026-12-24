@@ -289,8 +289,8 @@ const fieldLabels = {
   message: 'What would you like to assess?',
 };
 
-export function renderForm({ values = {}, errors = {}, error = '', receipt = '', enabled = true } = {}) {
-  if (receipt) {
+export function renderForm({ values = {}, errors = {}, error = '', received = false, enabled = true } = {}) {
+  if (received) {
     return layout({
       path: assessmentPath, title: 'Inquiry received',
       description: 'Confirmation for your RAKSENT security assessment inquiry.',
@@ -299,8 +299,7 @@ export function renderForm({ values = {}, errors = {}, error = '', receipt = '',
         <div class="receipt-panel">
           <span class="success-mark" aria-hidden="true"></span>
           <p class="eyebrow">Assessment inquiry</p><h1>Inquiry received</h1>
-          <p class="lede">Your inquiry was saved. Keep this reference for your records.</p>
-          <dl class="receipt-reference"><dt>Inquiry reference</dt><dd><code>${escapeHtml(receipt)}</code></dd></dl>
+          <p class="lede">Thank you. We’ll reply to the work email you provided.</p>
           ${button('Explore security services', '/services', 'secondary')}
         </div>
       </section>`,
