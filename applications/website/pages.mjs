@@ -3,6 +3,8 @@ import { readFileSync } from 'node:fs';
 import { serviceGroups, services } from './services.mjs';
 
 export const publicOrigin = 'https://raksent.com';
+export const contactEmail = 'info@raksent.com';
+const emailLink = `<a href="mailto:${contactEmail}">${contactEmail}</a>`;
 
 export function escapeHtml(value) {
   return String(value).replace(/[&<>"']/g, char => ({
@@ -97,7 +99,7 @@ ${brand('RAKSENT home')}
 <div class="footer-brand">${brand()}<p>Security assessments, cloud security and DevSecOps for engineering and security teams.</p></div>
 <nav class="footer-nav" aria-label="Footer">
 <div><p class="footer-title">Services</p><a href="/services">All services</a>${serviceGroups.map(group => `<a href="/services?group=${group.slug}">${escapeHtml(group.name)}</a>`).join('')}</div>
-<div><p class="footer-title">Company</p><a href="/methodology">How we work</a><a href="/about">About</a><a href="/contact">Contact</a></div>
+<div><p class="footer-title">Company</p><a href="/methodology">How we work</a><a href="/about">About</a><a href="/contact">Contact</a><a href="mailto:${contactEmail}">${contactEmail}</a></div>
 <div><p class="footer-title">Legal</p><a href="/privacy">Privacy</a><a href="/terms">Terms</a></div>
 </nav>
 </div>
@@ -201,13 +203,13 @@ const pages = new Map([
     title: 'Contact',
     description: 'Contact RAKSENT to discuss a security engagement.',
     main: intro('Contact', 'Let’s discuss your security needs', 'Send an inquiry with your objectives, timeline and the systems you’re authorized to discuss.') +
-      `<section class="shell split section"><div><p class="eyebrow">New engagements</p><h2>Start an inquiry</h2><p>Use the assessment form for new engagements and related questions.</p></div><div><p>If an engagement is already underway, use the secure channel agreed with your project contact.</p>${button(assessmentLabel, assessmentPath, 'button-arrow')}</div></section>`,
+      `<section class="shell split section"><div><p class="eyebrow">New engagements</p><h2>Start an inquiry</h2><p>Use the assessment form for new engagements and related questions, or email us at ${emailLink}.</p></div><div><p>If an engagement is already underway, use the secure channel agreed with your project contact.</p>${button(assessmentLabel, assessmentPath, 'button-arrow')}</div></section>`,
   }],
   ['/privacy', {
     title: 'Website privacy notice',
     description: 'How RAKSENT handles information provided through its website inquiry form.',
     main: intro('Privacy', 'Website privacy notice', 'How this website handles contact information and inquiries.') +
-      `<section class="shell prose"><h2>Information collected</h2><p>The inquiry form asks for a work contact, organization, service and a short description. We use it to respond to inquiries and discuss potential engagements. Hosting systems may process IP addresses and request metadata for security and operations.</p><h2>Sharing and requests</h2><p>Please omit credentials, personal records and technical evidence. Use the <a href="/request-assessment">inquiry form</a> to request access to or deletion of information submitted through this site.</p></section>`,
+      `<section class="shell prose"><h2>Information collected</h2><p>The inquiry form asks for a work contact, organization, service and a short description. We use it to respond to inquiries and discuss potential engagements. Hosting systems may process IP addresses and request metadata for security and operations.</p><h2>Sharing and requests</h2><p>Please omit credentials, personal records and technical evidence. Use the <a href="/request-assessment">inquiry form</a> or email ${emailLink} to request access to or deletion of information submitted through this site.</p></section>`,
   }],
   ['/terms', {
     title: 'Website terms',
@@ -318,7 +320,7 @@ export function renderForm({ values = {}, errors = {}, error = '', receipt = '',
     ${errorText(name)}</label>`;
 
   const form = enabled ? `<div class="form-panel">
-    <h2>Your assessment inquiry</h2><p class="form-instruction">All fields are required.</p>
+    <h2>Your assessment inquiry</h2><p class="form-instruction">All fields are required. Prefer email? Write to ${emailLink}.</p>
     ${notice}${summary}
     <form method="post" action="${assessmentPath}">
       ${input('name', 'name', 120)}
@@ -332,7 +334,7 @@ export function renderForm({ values = {}, errors = {}, error = '', receipt = '',
       <p class="wide form-note">Please omit credentials, customer data and technical evidence. Read our <a href="/privacy">privacy notice</a>.</p>
       <div class="wide"><button class="button button-arrow" type="submit">Send inquiry</button></div>
     </form>
-    </div>` : notice || '<p class="notice" role="status">The inquiry form is currently unavailable.</p>';
+    </div>` : notice || `<p class="notice" role="status">The inquiry form is currently unavailable. Email us at ${emailLink}.</p>`;
 
   return layout({
     path: assessmentPath, title: 'Request a security assessment',
