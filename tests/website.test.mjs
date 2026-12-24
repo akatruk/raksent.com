@@ -104,6 +104,16 @@ test('calls to action on the inquiry page keep a started inquiry instead of relo
   assert.match(body, /class="button button-small header-cta" href="\/request-assessment">Request an assessment<\/a>/);
 });
 
+test('the contact email is offered in the footer, on the contact page and beside the form', async () => {
+  const link = /href="mailto:info@raksent\.com">info@raksent\.com<\/a>/g;
+  for (const server of [website({ leadDirectory: 'unused-by-get' }), website()]) {
+    for (const [path, count] of [['/', 1], ['/contact', 2], ['/request-assessment', 2], ['/privacy', 2]]) {
+      const { body } = await request(server, path);
+      assert.equal(body.match(link)?.length, count, path);
+    }
+  }
+});
+
 test('service cards expose one link each with a decorative icon and action label', async () => {
   const { body } = await request(website(), '/');
   const cards = body.match(/<article class="card">[\s\S]*?<\/article>/g);
