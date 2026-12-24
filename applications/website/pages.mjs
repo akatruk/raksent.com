@@ -1,5 +1,6 @@
 import { createHash } from 'node:crypto';
 import { readFileSync } from 'node:fs';
+import { figure } from './figures.mjs';
 import { serviceGroups, services } from './services.mjs';
 
 export const publicOrigin = 'https://raksent.com';
@@ -111,7 +112,7 @@ ${brand('RAKSENT home')}
 
 function serviceCards(items = services) {
   return `<div class="cards">${items.map(service => `
-    <article class="card">
+    <article class="card" data-group="${service.group}">
       <span class="card-icon">${icon(serviceIcons[service.slug])}</span>
       <p class="category">${escapeHtml(groupName(service.group))}</p>
       <h3><a class="card-link" href="/services/${service.slug}">${escapeHtml(service.name)}</a></h3>
@@ -120,9 +121,9 @@ function serviceCards(items = services) {
     </article>`).join('')}</div>`;
 }
 
-function intro(label, title, copy) {
-  return `<section class="page-intro"><div class="shell intro">
-    ${label ? `<p class="eyebrow">${label}</p>` : ''}<h1>${title}</h1><p class="lede">${copy}</p>
+function intro(label, title, copy, drawing = '') {
+  return `<section class="page-intro"><div class="shell intro${drawing && ' intro-figure'}">
+    <div class="intro-copy">${label ? `<p class="eyebrow">${label}</p>` : ''}<h1>${title}</h1><p class="lede">${copy}</p></div>${drawing}
   </div></section>`;
 }
 
@@ -166,6 +167,29 @@ const processSteps = [
 
 function steps() {
   return `<ol class="steps">${processSteps.map(([title, copy]) => `<li><h3>${title}</h3><p>${copy}</p></li>`).join('')}</ol>`;
+}
+
+// The parts of a report beside a made-up sample; the one being read lights up on the page.
+const reportParts = [
+  ['Executive summary', 'Business impact and priorities on one page, written for the people who decide what happens next.'],
+  ['Scope and coverage', 'What was assessed, when and under which authorization, so nobody has to guess what was left out.'],
+  ['Validated findings', 'Every finding is confirmed, tied to its impact and backed by evidence with sensitive data redacted.'],
+  ['Remediation and retest', 'A proposed fix for each finding in priority order. Retesting is agreed before work starts and recorded against the original finding.'],
+];
+
+function anatomy() {
+  const rules = (...widths) => widths.map(width => `<i class="rule rule-${width}"></i>`).join('');
+  const sections = [
+    `<div class="severity"><span>1 high</span><span>2 medium</span><span>3 low</span></div>${rules('l', 'm')}`,
+    `<dl><div><dt>Assessed</dt><dd>app.example</dd></div><div><dt>Excluded</dt><dd>billing.example</dd></div><div><dt>Authorization</dt><dd>Signed</dd></div></dl>`,
+    `<p class="finding"><b>High</b>Users can open other tenants’ invoices</p><pre>GET /invoices/1043\nAuthorization: <s>redacted</s>\n200 OK</pre>`,
+    `<p>Check the tenant on every invoice request.</p>${rules('m')}<p class="stamp-fixed">Retest passed</p>`,
+  ];
+  return `<section class="process" aria-labelledby="report-title"><div class="shell section">
+      <div class="section-heading"><div><p class="eyebrow">Reporting</p><h2 id="report-title">What you’ll receive</h2></div><p>Two readers, one report: leadership sees the risk, engineers see what to change.</p></div>
+      <div class="anatomy"><ol class="notes">${reportParts.map(([title, copy]) => `<li><h3>${title}</h3><p>${copy}</p></li>`).join('')}</ol>
+      <div class="report" aria-hidden="true"><p class="report-head"><span class="mark"></span>Assessment report<span>Sample</span></p>${sections.map((content, index) => `<div class="report-part"><p class="report-title">${reportParts[index][0]}</p>${content}</div>`).join('')}</div></div>
+    </div></section>`;
 }
 
 const assurances = [
@@ -212,24 +236,23 @@ const pages = new Map([
   ['/methodology', {
     title: 'How a security assessment works',
     description: 'Learn how RAKSENT scopes security engagements, validates findings and supports remediation.',
-    main: intro('Methodology', 'From scope to remediation', 'Every engagement starts with written authorization and ends with findings your team can act on.') +
+    main: intro('Methodology', 'From scope to remediation', 'Every engagement starts with written authorization and ends with findings your team can act on.', figure('methodology')) +
       `<section class="shell section" aria-label="Engagement steps">${steps()}</section>
-      <section class="shell split section"><div><p class="eyebrow">Reporting</p><h2>What you’ll receive</h2></div>
-      <div><p>An executive summary explains business impact and priorities. The technical report gives engineering teams the scope, validated findings, redacted evidence and proposed fixes. Retesting and secure delivery are agreed before work starts.</p></div></section>
+      ${anatomy()}
       <section class="shell split section"><div><p class="eyebrow">FAQ</p><h2>Before you start</h2></div>${faq()}</section>
       ${callout('Discuss an engagement', 'Share the objective and constraints you already know.')}`,
   }],
   ['/about', {
     title: 'About RAKSENT',
     description: 'Learn how RAKSENT works with engineering and security teams on application, cloud and infrastructure security.',
-    main: intro('About RAKSENT', 'Security work your team can act on', 'We work with engineering and security teams on application, infrastructure and cloud security.') +
+    main: intro('About RAKSENT', 'Security work your team can act on', 'We work with engineering and security teams on application, infrastructure and cloud security.', figure('about')) +
       `<section class="shell split section"><div><p class="eyebrow">Approach</p><h2>How we work</h2></div><div><p>We agree on scope, access, safety limits and deliverables before each engagement. Our reporting connects technical findings to business impact and provides a prioritized path to remediation.</p><a class="text-link" href="/methodology">Read about our engagement process</a></div></section>
       ${callout('Talk to us about your systems', 'Tell us what you operate and which risks you want to understand.')}`,
   }],
   ['/contact', {
     title: 'Contact',
     description: 'Contact RAKSENT to discuss a security engagement.',
-    main: intro('Contact', 'Let’s discuss your security needs', 'Send an inquiry with your objectives, timeline and the systems you’re authorized to discuss.') +
+    main: intro('Contact', 'Let’s discuss your security needs', 'Send an inquiry with your objectives, timeline and the systems you’re authorized to discuss.', figure('contact')) +
       `<section class="shell split section"><div><p class="eyebrow">New engagements</p><h2>Start an inquiry</h2><p>Use the assessment form for new engagements and related questions, or email us at ${emailLink}.</p></div><div><p>If an engagement is already underway, use the secure channel agreed with your project contact.</p>${button(assessmentLabel, assessmentPath, 'button-arrow')}</div></section>`,
   }],
   ['/privacy', {
@@ -266,15 +289,14 @@ for (const service of services) {
   pages.set(`/services/${service.slug}`, {
     title: service.name,
     description: service.summary,
-    main: `<section class="page-intro"><div class="shell intro service-intro">
-      <div><nav class="breadcrumb" aria-label="Breadcrumb"><ol><li><a href="/services">Security services</a></li><li><a href="/services?group=${service.group}">${escapeHtml(groupName(service.group))}</a></li></ol></nav>
+    main: `<section class="page-intro"><div class="shell intro intro-figure">
+      <div class="intro-copy"><nav class="breadcrumb" aria-label="Breadcrumb"><ol><li><a href="/services">Security services</a></li><li><a href="/services?group=${service.group}">${escapeHtml(groupName(service.group))}</a></li></ol></nav>
       <span class="service-icon">${icon(serviceIcons[service.slug])}</span>
       <h1>${escapeHtml(service.name)}</h1><p class="lede">${escapeHtml(service.summary)}</p>
-      <div class="actions">${button(assessmentLabel, inquiryPath, 'button-arrow')}</div></div>
-      <aside class="fit-panel" aria-labelledby="fit-title"><h2 id="fit-title">When to consider it</h2>
-      <p>${escapeHtml(service.suitableFor)}</p></aside>
+      <div class="actions">${button(assessmentLabel, inquiryPath, 'button-arrow')}</div></div>${figure(service.slug)}
     </div></section>
     <section class="shell section service-detail" aria-label="Scope and deliverables">
+      <aside class="fit-panel" aria-labelledby="fit-title"><h2 id="fit-title">When to consider it</h2><p>${escapeHtml(service.suitableFor)}</p></aside>
       <div class="detail-card"><h2>What we cover</h2>${list(service.scope)}</div>
       <div class="detail-card"><h2>What you receive</h2>${list(service.deliverables)}</div>
     </section>
@@ -286,6 +308,10 @@ for (const service of services) {
   });
 }
 
+const catalogGroups = serviceGroups.map(({ slug, name }) => ({
+  slug, name: escapeHtml(name), icons: services.filter(service => service.group === slug).map(service => serviceIcons[service.slug]),
+}));
+
 export const pagePaths = [...pages.keys(), '/services', '/request-assessment'];
 
 export function renderPage(path, { group } = {}) {
@@ -295,12 +321,12 @@ export function renderPage(path, { group } = {}) {
     const nav = `<nav class="filters" aria-label="Filter services">${groups.map(item => {
       const href = item.slug ? `/services?group=${item.slug}` : '/services';
       const current = item.slug === (selected?.slug || '');
-      return `<a href="${href}"${current ? ' aria-current="page"' : ''}>${escapeHtml(item.name)}</a>`;
+      return `<a href="${href}" data-group="${item.slug}"${current ? ' aria-current="page"' : ''}>${escapeHtml(item.name)}</a>`;
     }).join('')}</nav>`;
     return layout({
       path, title: 'Security services',
       description: 'Explore assessment, cloud security, DevSecOps, monitoring and compliance services.',
-      main: intro('Services', 'Security services', 'Find an engagement for the systems you run and the outcomes you need.') +
+      main: intro('Services', 'Security services', 'Find an engagement for the systems you run and the outcomes you need.', figure('catalog', { data: catalogGroups, chosen: selected?.slug || '' })) +
         `<section class="shell section catalog">${nav}${serviceCards(selected ? services.filter(service => service.group === selected.slug) : services)}</section>`,
     });
   }
@@ -374,7 +400,7 @@ export function renderForm({ values = {}, errors = {}, error = '', received = fa
 export function renderNotFound() {
   return layout({
     path: '/404', title: 'Page not found', description: 'This page could not be found.', index: false, canonical: false,
-    main: intro('404', 'Page not found', 'This page may have moved or the address may be incorrect.') +
+    main: intro('404', 'Page not found', 'This page may have moved or the address may be incorrect.', figure('missing')) +
       `<section class="shell section"><div class="actions">${button('Return to the home page', '/', 'secondary')}${button('Explore services', '/services', 'secondary')}</div></section>`,
   });
 }

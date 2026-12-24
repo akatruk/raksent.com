@@ -71,12 +71,98 @@ if (motion.matches && window.matchMedia('(hover: hover) and (pointer: fine)').ma
   });
 }
 
+const figure = document.querySelector('.figure');
+if (figure && motion.matches) {
+  const toggle = figure.querySelector('.motion-toggle');
+  toggle.hidden = false;
+  toggle.addEventListener('click', () => {
+    const paused = figure.classList.toggle('is-paused');
+    toggle.setAttribute('aria-label', paused ? 'Play animation' : 'Pause animation');
+  });
+  if ('IntersectionObserver' in window) {
+    new IntersectionObserver(([{ isIntersecting }]) => figure.classList.toggle('is-away', !isIntersecting)).observe(figure);
+  }
+}
+
+// The report lights up the part whose explanation is in the middle of the screen.
+const anatomy = document.querySelector('.anatomy');
+if (anatomy && motion.matches && 'IntersectionObserver' in window && window.matchMedia('(min-width: 48.01rem) and (min-height: 45rem)').matches) {
+  const notes = [...anatomy.querySelectorAll('.notes > li')];
+  const parts = [...anatomy.querySelectorAll('.report-part')];
+  const show = current => [notes, parts].forEach(items => items.forEach((item, index) => item.classList.toggle('is-current', index === current)));
+  anatomy.classList.add('is-tracked');
+  show(0);
+  const reading = new IntersectionObserver(entries => {
+    const entry = entries.find(({ isIntersecting }) => isIntersecting);
+    if (entry) show(notes.indexOf(entry.target));
+  }, { rootMargin: '-50% 0px -50% 0px' });
+  for (const note of notes) reading.observe(note);
+}
+
+// The catalog holds every service unless it was opened on one group, so it can filter in place.
+const filters = [...document.querySelectorAll('.filters a')];
+if (filters[0]?.getAttribute('aria-current')) {
+  const services = [...document.querySelectorAll('.catalog .card')];
+  const choose = group => {
+    for (const filter of filters) {
+      if (filter.dataset.group === group) filter.setAttribute('aria-current', 'page');
+      else filter.removeAttribute('aria-current');
+    }
+    for (const service of services) {
+      service.classList.remove('reveal', 'reveal-pending');
+      service.hidden = Boolean(group) && service.dataset.group !== group;
+    }
+    if (figure) figure.dataset.group = group;
+  };
+  const change = group => {
+    if (!motion.matches || !document.startViewTransition) {
+      choose(group);
+      return;
+    }
+    const name = named => services.forEach((service, index) => { service.style.viewTransitionName = named ? `service-${index}` : ''; });
+    name(true);
+    document.startViewTransition(() => choose(group)).finished.finally(() => name(false));
+  };
+  for (const filter of filters) {
+    filter.addEventListener('click', event => {
+      if (event.metaKey || event.ctrlKey || event.shiftKey || event.altKey) return;
+      event.preventDefault();
+      if (filter.getAttribute('aria-current')) return;
+      window.history.pushState(null, '', filter.getAttribute('href'));
+      change(filter.dataset.group);
+    });
+  }
+  window.addEventListener('popstate', () => {
+    const group = new URLSearchParams(window.location.search).get('group');
+    choose(filters.some(filter => filter.dataset.group === group) ? group : '');
+  });
+}
+
+// The icon of an opened service travels to its page.
+function releaseIcons() {
+  for (const icon of document.querySelectorAll('.card-icon')) icon.style.viewTransitionName = '';
+}
+document.addEventListener('click', event => {
+  const icon = event.target.closest?.('.card-link')?.closest('.card').querySelector('.card-icon');
+  if (!icon || !motion.matches) return;
+  releaseIcons();
+  icon.style.viewTransitionName = 'service-icon';
+});
+window.addEventListener('pageshow', releaseIcons);
+
 // iOS Safari only applies :active styles while a touch listener is registered.
 document.addEventListener('touchstart', () => {}, { passive: true });
 
 const inquiry = document.querySelector('form[method="post"]');
 const submit = inquiry?.querySelector('button[type="submit"]');
 if (submit) {
+  const fields = [...inquiry.querySelectorAll('[required]')];
+  const measure = () => {
+    const filled = fields.filter(field => field.validity.valid).length;
+    inquiry.parentElement.style.setProperty('--filled', String(filled / fields.length));
+  };
+  inquiry.addEventListener('input', measure);
+  measure();
   const label = submit.textContent;
   inquiry.addEventListener('submit', () => {
     submit.disabled = true;
@@ -84,6 +170,7 @@ if (submit) {
     submit.textContent = 'Sending inquiry…';
   });
   window.addEventListener('pageshow', () => {
+    measure();
     submit.disabled = false;
     submit.removeAttribute('aria-busy');
     submit.textContent = label;
