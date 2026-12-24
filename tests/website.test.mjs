@@ -165,7 +165,7 @@ test('inquiries are validated and the accepted record is saved privately', async
   assert.equal(receipt.headers['X-Robots-Tag'], 'noindex');
   assert.equal(receipt.headers['Cache-Control'], 'no-store');
   assert.match(receipt.body, /Inquiry received/);
-  assert.ok(receipt.body.includes(record.id));
+  assert.ok(!receipt.body.includes(record.id));
   assert.ok(!receipt.body.includes(record.email));
   assert.equal((await request(server, '/request-assessment/received?reference=bf8d2d17-3eb3-4ecc-ab92-680bad1c40f7')).status, 404);
   assert.equal((await stat(path)).mode & 0o777, 0o600);
@@ -215,7 +215,7 @@ test('invalid submissions show field errors and preserve only escaped values', a
   assert.deepEqual(await readdir(directory), []);
 });
 
-test('visitors can follow the server-rendered journey and receive the saved inquiry reference', async t => {
+test('visitors can follow the server-rendered journey and receive a confirmation', async t => {
   const directory = await mkdtemp(join(tmpdir(), 'raksent-journey-'));
   t.after(() => rm(directory, { recursive: true, force: true }));
   const server = website({ leadDirectory: directory });
@@ -263,10 +263,9 @@ test('visitors can follow the server-rendered journey and receive the saved inqu
   const accepted = await post();
   assert.equal(accepted.status, 303);
   const confirmation = await request(server, accepted.headers.Location);
-  const reference = confirmation.body.match(/<code>([a-f0-9-]+)<\/code>/)?.[1];
-  assert.ok(reference);
+  const reference = new URL(accepted.headers.Location, origin).searchParams.get('reference');
   assert.equal(confirmation.status, 200);
-  assert.match(confirmation.body, /Inquiry reference/);
+  assert.match(confirmation.body, /We’ll reply to the work email you provided\./);
   assert.match(confirmation.body, /name="robots" content="noindex,follow"/);
   assert.match(confirmation.body, new RegExp(`rel="canonical" href="${origin}/request-assessment"`));
   const [record] = await readdir(directory);

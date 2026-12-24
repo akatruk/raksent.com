@@ -198,7 +198,7 @@ export function website({ origin = publicOrigin, leadDirectory, trustProxy = fal
       const exists = leadDirectory && receiptPattern.test(reference) &&
         await lstat(join(leadDirectory, `${reference}.json`)).then(stat => stat.isFile(), () => false);
       return exists
-        ? send(req, res, 200, renderForm({ receipt: reference }))
+        ? send(req, res, 200, renderForm({ received: true }))
         : send(req, res, 404, renderNotFound());
     }
     const page = renderPage(path, { group: url.searchParams.get('group') });
