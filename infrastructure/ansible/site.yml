@@ -256,7 +256,6 @@
         lead_notify:
           host: "{{ lead_notify_smtp_host }}"
           port: "{{ lead_notify_smtp_port | default(587) | int }}"
-          user: "{{ lead_notify_smtp_user }}"
           from: "{{ lead_notify_from }}"
           to: "{{ lead_notify_to }}"
       when: lead_notify_to | default('') | length > 0

@@ -45,15 +45,10 @@ A rollback holds until a new commit lands on `main`. A revert on `main` is the d
 
 ## Inquiry notifications
 
-A new file in the inquiry directory starts `raksent-lead-notify`. It emails each inquiry once through the configured SMTP account. A timer retries failed deliveries every 15 minutes. Inquiry text goes only into the message body, and only the validated reply address reaches a mail header. The service stays idle until both its settings and the password exist.
+A new file in the inquiry directory starts `raksent-lead-notify`. It emails each inquiry once through an SMTP relay that trusts the VPS address, so the host stores no mail password. A timer retries failed deliveries every 15 minutes. Inquiry text goes only into the message body, and only the validated reply address reaches a mail header. The service stays idle until its settings exist.
 
-1. Set `lead_notify_smtp_host`, `lead_notify_smtp_port` (587 for STARTTLS, 465 for TLS), `lead_notify_smtp_user`, `lead_notify_from` and `lead_notify_to` in the private inventory, then apply `site.yml`.
-2. Store the SMTP password on the host so it never passes through Git or chat:
-
-   ```sh
-   ssh -t <ssh-alias> 'umask 077 && read -rsp "SMTP password: " p && printf %s "$p" > /etc/raksent/smtp-password && echo'
-   ```
-
+1. In the Google Admin console, open Apps > Google Workspace > Gmail > Routing > SMTP relay service. Allow only addresses in our domains, only the VPS address, require TLS and leave SMTP authentication off.
+2. Set `lead_notify_smtp_host` (`smtp-relay.gmail.com`), `lead_notify_smtp_port` (587 for STARTTLS, 465 for TLS), `lead_notify_from` and `lead_notify_to` in the private inventory, then apply `site.yml`.
 3. Send a test with `raksent-lead-notify --test`, then submit a synthetic inquiry and confirm it arrives once.
 
 ## Host changes
