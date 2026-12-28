@@ -162,6 +162,21 @@ test('the contact email is offered in the footer, on the contact page and beside
   }
 });
 
+test('every page footer names the operating company', async () => {
+  const server = website();
+  for (const path of [...pagePaths, '/unavailable']) {
+    const { body } = await request(server, path);
+    assert.match(body, /<p>© \d{4} RAKSENT \| Operated by PSG Technologies Inc\.<\/p>/, path);
+  }
+  for (const path of ['/about', '/privacy', '/terms']) {
+    const { body } = await request(server, path);
+    const main = body.slice(body.indexOf('<main'), body.indexOf('</main>'));
+    assert.match(main, /operated by PSG Technologies Inc\./, path);
+    assert.match(main, /1484873-0/, path);
+    assert.match(main, /Canada Business Corporations Act/, path);
+  }
+});
+
 test('service cards expose one link each with a decorative icon and action label', async () => {
   const { body } = await request(website(), '/');
   const cards = body.match(/<article class="card" data-group="[a-z]+">[\s\S]*?<\/article>/g);
