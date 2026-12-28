@@ -923,6 +923,11 @@ p { margin: var(--s2) 0 0; }
 .split .text-link { margin-block-start: var(--s2); }
 .split .button { margin-block-start: var(--s4); }
 
+.facts { margin-block: var(--s4) 0; border-block-start: 1px solid var(--edge); }
+.facts > div { display: flex; flex-wrap: wrap; gap: .25rem var(--s3); padding-block: var(--s2); border-block-end: 1px solid var(--edge); }
+.facts dt { flex: 0 0 12rem; color: var(--muted); }
+.facts dd { flex: 1 1 14rem; margin: 0; color: var(--text); }
+
 .fit-panel, .detail-card, .form-panel, .form-aside, .receipt-panel {
   padding: clamp(var(--s4), 3vw, 2.25rem);
   border: 1px solid var(--edge);
@@ -1133,7 +1138,7 @@ textarea { resize: vertical; }
   font-size: var(--small);
 }
 
-.footer-base p { margin: 0; }
+.footer-base p { margin: 0; text-wrap: balance; }
 
 @media (hover: hover) {
   .site-nav a:hover::after { transform: scaleX(1); }

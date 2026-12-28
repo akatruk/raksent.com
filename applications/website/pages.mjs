@@ -5,6 +5,12 @@ import { serviceGroups, services } from './services.mjs';
 
 export const publicOrigin = 'https://raksent.com';
 export const contactEmail = 'info@raksent.com';
+// As registered with Corporations Canada; keep the name exactly as on the certificate of incorporation.
+export const company = {
+  name: 'PSG Technologies Inc.',
+  number: '1484873-0',
+  act: 'Canada Business Corporations Act',
+};
 const emailLink = `<a href="mailto:${contactEmail}">${contactEmail}</a>`;
 
 export function escapeHtml(value) {
@@ -105,7 +111,7 @@ ${brand('RAKSENT home')}
 <div><p class="footer-title">Legal</p><a href="/privacy">Privacy</a><a href="/terms">Terms</a></div>
 </nav>
 </div>
-<div class="shell footer-base"><p>© ${new Date().getFullYear()} RAKSENT</p><a class="text-link" href="${cta}"${ctaCurrent}>${assessmentLabel}</a></div>
+<div class="shell footer-base"><p>© ${new Date().getFullYear()} RAKSENT | Operated by ${company.name}</p><a class="text-link" href="${cta}"${ctaCurrent}>${assessmentLabel}</a></div>
 </footer>
 </body></html>`;
 }
@@ -247,25 +253,27 @@ const pages = new Map([
     description: 'Learn how RAKSENT works with engineering and security teams on application, cloud and infrastructure security.',
     main: intro('About RAKSENT', 'Security work your team can act on', 'We work with engineering and security teams on application, infrastructure and cloud security.', figure('about')) +
       `<section class="shell split section"><div><p class="eyebrow">Approach</p><h2>How we work</h2></div><div><p>We agree on scope, access, safety limits and deliverables before each engagement. Our reporting connects technical findings to business impact and provides a prioritized path to remediation.</p><a class="text-link" href="/methodology">Read about our engagement process</a></div></section>
+      <section class="shell split section" id="company"><div><p class="eyebrow">Company</p><h2>The company behind RAKSENT</h2></div><div><p>RAKSENT is operated by ${company.name}, a Canadian federal corporation.</p>
+        <dl class="facts"><div><dt>Legal name</dt><dd>${company.name}</dd></div><div><dt>Corporation number</dt><dd>${company.number}</dd></div><div><dt>Incorporated under</dt><dd>${company.act}</dd></div><div><dt>Date of incorporation</dt><dd><time datetime="2023-03-15">March 15, 2023</time></dd></div><div><dt>Email</dt><dd>${emailLink}</dd></div></dl></div></section>
       ${callout('Talk to us about your systems', 'Tell us what you operate and which risks you want to understand.')}`,
   }],
   ['/contact', {
     title: 'Contact',
     description: 'Contact RAKSENT to discuss a security engagement.',
     main: intro('Contact', 'Let’s discuss your security needs', 'Send an inquiry with your objectives, timeline and the systems you’re authorized to discuss.', figure('contact')) +
-      `<section class="shell split section"><div><p class="eyebrow">New engagements</p><h2>Start an inquiry</h2><p>Use the assessment form for new engagements and related questions, or email us at ${emailLink}.</p></div><div><p>If an engagement is already underway, use the secure channel agreed with your project contact.</p>${button(assessmentLabel, assessmentPath, 'button-arrow')}</div></section>`,
+      `<section class="shell split section"><div><p class="eyebrow">New engagements</p><h2>Start an inquiry</h2><p>Use the assessment form for new engagements and related questions, or email us at ${emailLink}.</p></div><div><p>If an engagement is already underway, use the secure channel agreed with your project contact.</p><p>RAKSENT is operated by ${company.name} See our <a href="/about#company">company details</a>.</p>${button(assessmentLabel, assessmentPath, 'button-arrow')}</div></section>`,
   }],
   ['/privacy', {
     title: 'Website privacy notice',
     description: 'How RAKSENT handles information provided through its website inquiry form.',
     main: intro('Privacy', 'Website privacy notice', 'How this website handles contact information and inquiries.') +
-      `<section class="shell prose"><h2>Information collected</h2><p>The inquiry form asks for a work contact, organization, service and a short description. We use it to respond to inquiries and discuss potential engagements. Hosting systems may process IP addresses and request metadata for security and operations.</p><h2>Sharing and requests</h2><p>Please omit credentials, personal records and technical evidence. Use the <a href="/request-assessment">inquiry form</a> or email ${emailLink} to request access to or deletion of information submitted through this site.</p></section>`,
+      `<section class="shell prose"><h2>Who operates this site</h2><p>RAKSENT and this website are operated by ${company.name} (corporation number ${company.number}), incorporated under the ${company.act}. In this notice, “we” means ${company.name}</p><h2>Information collected</h2><p>The inquiry form asks for a work contact, organization, service and a short description. We use it to respond to inquiries and discuss potential engagements. Hosting systems may process IP addresses and request metadata for security and operations.</p><h2>Sharing and requests</h2><p>Please omit credentials, personal records and technical evidence. Use the <a href="/request-assessment">inquiry form</a> or email ${emailLink} to request access to or deletion of information submitted through this site.</p></section>`,
   }],
   ['/terms', {
     title: 'Website terms',
     description: 'Terms for using the RAKSENT website and requesting an assessment.',
     main: intro('Terms', 'Website terms', 'These terms cover the site and its inquiry form.') +
-      `<section class="shell prose"><h2>Engagements</h2><p>Submitting an inquiry does not start an engagement or authorize testing. Services begin under a separate written agreement defining scope, permissions and deliverables.</p><h2>Use of the form</h2><p>Provide accurate contact information and describe only systems you are authorized to discuss. Submit credentials or technical evidence through an agreed secure channel.</p></section>`,
+      `<section class="shell prose"><h2>Who operates this site</h2><p>RAKSENT and this website are operated by ${company.name} (corporation number ${company.number}), incorporated under the ${company.act}.</p><h2>Engagements</h2><p>Submitting an inquiry does not start an engagement or authorize testing. Services begin under a separate written agreement defining scope, permissions and deliverables.</p><h2>Use of the form</h2><p>Provide accurate contact information and describe only systems you are authorized to discuss. Submit credentials or technical evidence through an agreed secure channel.</p></section>`,
   }],
 ]);
 
